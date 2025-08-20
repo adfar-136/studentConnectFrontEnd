@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { CheckCircle, XCircle, Eye, MessageSquare } from 'lucide-react';
 import moment from 'moment';
 import { motion } from 'framer-motion';
+import { API_BASE_URL } from '../../config/api';
 
 interface Application {
   _id: string;
@@ -35,16 +36,16 @@ const ApplicationsManagement = () => {
   const [showModal, setShowModal] = useState(false);
   const [feedback, setFeedback] = useState('');
   
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
   
   useEffect(() => {
     fetchApplications();
-  }, [API_URL]);
+  }, []);
   
   const fetchApplications = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(`${API_URL}/applications`);
+      const { data } = await axios.get(`${API_BASE_URL}/applications`);
       setApplications(data.applications);
     } catch (error) {
       console.error('Error fetching applications:', error);
@@ -68,7 +69,7 @@ const ApplicationsManagement = () => {
   
   const handleApplicationStatus = async (id: string, status: string) => {
     try {
-      await axios.put(`${API_URL}/applications/${id}`, {
+      await axios.put(`${API_BASE_URL}/applications/${id}`, {
         status,
         reviewComments: feedback
       });

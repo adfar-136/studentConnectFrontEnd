@@ -3,6 +3,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { Plus, Edit, Trash2, X } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { API_BASE_URL } from '../../config/api';
 
 interface FAQ {
   _id: string;
@@ -24,16 +25,16 @@ const FaqManagement = () => {
   });
   const [editing, setEditing] = useState<string | null>(null);
   
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
   
   useEffect(() => {
     fetchFaqs();
-  }, [API_URL]);
+  }, []);
   
   const fetchFaqs = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(`${API_URL}/faqs`);
+      const { data } = await axios.get(`${API_BASE_URL}/faqs`);
       setFaqs(data.faqs);
     } catch (error) {
       console.error('Error fetching FAQs:', error);
@@ -73,11 +74,11 @@ const FaqManagement = () => {
       };
       if (editing) {
         // Update existing FAQ
-        await axios.put(`${API_URL}/faqs/${editing}`, payload);
+        await axios.put(`${API_BASE_URL}/faqs/${editing}`, payload);
         toast.success('FAQ updated successfully');
       } else {
         // Create new FAQ
-        await axios.post(`${API_URL}/faqs`, payload);
+        await axios.post(`${API_BASE_URL}/faqs`, payload);
         toast.success('FAQ added successfully');
       }
       
@@ -104,7 +105,7 @@ const FaqManagement = () => {
   const handleDeleteFaq = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this FAQ?')) {
       try {
-        await axios.delete(`${API_URL}/faqs/${id}`);
+        await axios.delete(`${API_BASE_URL}/faqs/${id}`);
         setFaqs(faqs.filter(faq => faq._id !== id));
         toast.success('FAQ deleted successfully');
       } catch (error) {

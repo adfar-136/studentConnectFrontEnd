@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import moment from 'moment';
+import { API_BASE_URL } from '../../config/api';
 
 interface Duty {
   _id: string;
@@ -76,7 +77,7 @@ const StudentDashboard = () => {
   const [showQueryForm, setShowQueryForm] = useState(false);
   const [queryForm, setQueryForm] = useState({ subject: '', description: '' });
   
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
   
   useEffect(() => {
     fetchDuties();
@@ -84,12 +85,12 @@ const StudentDashboard = () => {
     if (activeTab === 'queries') {
       fetchStudentQueries();
     }
-  }, [API_URL, activeTab]);
+  }, [activeTab]);
   
   const fetchDuties = async () => {
     try {
       setLoading((prev) => ({ ...prev, duties: true }));
-      const { data } = await axios.get(`${API_URL}/duties/my-duties`);
+      const { data } = await axios.get(`${API_BASE_URL}/duties/my-duties`);
       setDuties(data.duties);
     } catch (error) {
       console.error('Error fetching duties:', error);
@@ -102,7 +103,7 @@ const StudentDashboard = () => {
   const fetchApplication = async () => {
     try {
       setLoading((prev) => ({ ...prev, application: true }));
-      const { data } = await axios.get(`${API_URL}/applications/my-application`);
+      const { data } = await axios.get(`${API_BASE_URL}/applications/my-application`);
       setApplication(data.application);
     } catch (error: any) {
       if (error.response && error.response.status !== 404) {
@@ -118,7 +119,7 @@ const StudentDashboard = () => {
     setQueriesLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const { data } = await axios.get(`${API_URL}/users/queries`, {
+      const { data } = await axios.get(`${API_BASE_URL}/users/queries`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       // Filter only queries by this student
@@ -148,7 +149,7 @@ const StudentDashboard = () => {
         .map((interest) => interest.trim())
         .filter((interest) => interest !== '');
       
-      await axios.post(`${API_URL}/applications`, {
+      await axios.post(`${API_BASE_URL}/applications`, {
         position: applicationForm.position,
         motivation: applicationForm.motivation,
         experience: applicationForm.experience,
@@ -167,7 +168,7 @@ const StudentDashboard = () => {
   
   const handleDeleteApplication = async () => {
     try {
-      await axios.delete(`${API_URL}/applications`);
+      await axios.delete(`${API_BASE_URL}/applications`);
       setApplication(null);
       toast.success('Application withdrawn successfully');
     } catch (error) {
@@ -179,7 +180,7 @@ const StudentDashboard = () => {
   const handleDutyStatusUpdate = async (dutyId: string, status: string) => {
     try {
       setDutyStatusUpdating(dutyId);
-      await axios.put(`${API_URL}/duties/${dutyId}`, { status });
+      await axios.put(`${API_BASE_URL}/duties/${dutyId}`, { status });
       
       // Update local state
       setDuties((prev) =>
@@ -207,7 +208,7 @@ const StudentDashboard = () => {
     try {
       const token = localStorage.getItem('token');
       await axios.post(
-        `${API_URL}/users/raise-query`,
+        `${API_BASE_URL}/users/raise-query`,
         queryForm,
         { headers: { Authorization: `Bearer ${token}` } }
       );

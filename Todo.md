@@ -4,6 +4,16 @@
 - [x] Add UI in Admin Dashboard for creating valid student IDs
 - [x] Add UI for listing valid student IDs in Admin Dashboard with pagination and search
 - [ ] Add UI and backend for deleting valid student IDs in Admin Dashboard (future enhancement)
+- [x] Seed cloud MongoDB database with sample data for all collections ✅
+- [x] Fix admin password login issue ✅
+- [x] Prepare server for Render deployment ✅
+- [x] Centralize frontend API requests and update to use live backend ✅
+- [x] Update all remaining frontend components to use centralized API configuration ✅
+- [x] Fix null reference error in DutyManagement component ✅
+- [x] Fix horizontal scrolling issue in student queries table ✅
+- [x] Enhance tooltip functionality for truncated content in queries table ✅
+- [x] Update CORS configuration to allow deployed Netlify frontend ✅
+- [x] Create comprehensive project documentation for college submission ✅
 
 # Student Query/Complaint System
 - [ ] Design and implement a Query schema/model (fields: student, subject, description, status, adminReply, forwardedTo, createdAt, updatedAt, etc.)

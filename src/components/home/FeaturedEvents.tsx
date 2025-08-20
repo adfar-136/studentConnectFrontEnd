@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, Clock } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE_URL } from '../../config/api';
 import moment from 'moment';
 import { motion } from 'framer-motion';
 
@@ -21,12 +22,12 @@ const FeaturedEvents = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const API_URL = 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
 
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const { data } = await axios.get(`${API_URL}/events`);
+        const { data } = await axios.get(`${API_BASE_URL}/events`);
         // Get upcoming events and limit to 3
         const upcomingEvents = data.events
           .filter((event: Event) => new Date(event.date) >= new Date())
@@ -40,7 +41,7 @@ const FeaturedEvents = () => {
     };
 
     fetchEvents();
-  }, [API_URL]);
+  }, []);
 
   if (loading) {
     return (

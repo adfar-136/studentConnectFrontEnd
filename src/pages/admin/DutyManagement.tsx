@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { Plus, Trash2, Users, X } from 'lucide-react';
 import moment from 'moment';
 import { motion } from 'framer-motion';
+import { API_BASE_URL } from '../../config/api';
 
 interface User {
   _id: string;
@@ -56,19 +57,26 @@ const DutyManagement = () => {
     role: 'volunteer'
   });
   
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
   
   useEffect(() => {
     fetchDuties();
     fetchCouncilMembers();
     fetchEvents();
-  }, [API_URL]);
+  }, []);
   
   const fetchDuties = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(`${API_URL}/duties`);
-      setDuties(data.duties);
+      const { data } = await axios.get(`${API_BASE_URL}/duties`);
+      
+      // Additional safety check: filter out duties with missing data
+      const validDuties = data.duties.filter((duty: any) => 
+        duty.event && duty.student && duty.assignedBy &&
+        duty.event.title && duty.student.name && duty.assignedBy.name
+      );
+      
+      setDuties(validDuties);
     } catch (error) {
       console.error('Error fetching duties:', error);
       toast.error('Failed to fetch duties');
@@ -79,7 +87,7 @@ const DutyManagement = () => {
   
   const fetchCouncilMembers = async () => {
     try {
-      const { data } = await axios.get(`${API_URL}/users/council-members`);
+      const { data } = await axios.get(`${API_BASE_URL}/users/council-members`);
       setCouncilMembers(data.councilMembers);
     } catch (error) {
       console.error('Error fetching council members:', error);
@@ -89,7 +97,7 @@ const DutyManagement = () => {
   
   const fetchEvents = async () => {
     try {
-      const { data } = await axios.get(`${API_URL}/events`);
+      const { data } = await axios.get(`${API_BASE_URL}/events`);
       // Filter for upcoming and ongoing events
       const activeEvents = data.events.filter(
         (event: Event) => event.status === 'upcoming' || event.status === 'ongoing'
@@ -118,7 +126,7 @@ const DutyManagement = () => {
     e.preventDefault();
     
     try {
-      await axios.post(`${API_URL}/duties`, dutyForm);
+      await axios.post(`${API_BASE_URL}/duties`, dutyForm);
       toast.success('Duty assigned successfully');
       fetchDuties();
       setShowForm(false);
@@ -132,7 +140,7 @@ const DutyManagement = () => {
   const handleDeleteDuty = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this duty assignment?')) {
       try {
-        await axios.delete(`${API_URL}/duties/${id}`);
+        await axios.delete(`${API_BASE_URL}/duties/${id}`);
         setDuties(duties.filter(duty => duty._id !== id));
         toast.success('Duty assignment deleted successfully');
       } catch (error) {
@@ -141,28 +149,50 @@ const DutyManagement = () => {
       }
     }
   };
+
+  const handleCleanupOrphanedDuties = async () => {
+    if (window.confirm('This will remove all duties with missing references (deleted users/events). Continue?')) {
+      try {
+        const { data } = await axios.post(`${API_BASE_URL}/duties/cleanup`);
+        toast.success(data.message);
+        // Refresh the duties list
+        fetchDuties();
+      } catch (error) {
+        console.error('Error cleaning up orphaned duties:', error);
+        toast.error('Failed to cleanup orphaned duties');
+      }
+    }
+  };
   
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl font-bold text-secondary-500">Duty Management</h2>
-        <button
-          onClick={() => {
-            setShowForm(!showForm);
-            if (!showForm) resetForm();
-          }}
-          className="bg-primary-500 hover:bg-primary-600 text-white flex items-center gap-2 py-2 px-4 rounded-md transition-colors"
-        >
-          {!showForm ? (
-            <>
-              <Plus size={18} /> Assign Duty
-            </>
-          ) : (
-            <>
-              <X size={18} /> Cancel
-            </>
-          )}
-        </button>
+        <div className="flex gap-3">
+          <button
+            onClick={handleCleanupOrphanedDuties}
+            className="bg-yellow-500 hover:bg-yellow-600 text-white flex items-center gap-2 py-2 px-4 rounded-md transition-colors"
+          >
+            <Users size={18} /> Cleanup Orphaned
+          </button>
+          <button
+            onClick={() => {
+              setShowForm(!showForm);
+              if (!showForm) resetForm();
+            }}
+            className="bg-primary-500 hover:bg-primary-600 text-white flex items-center gap-2 py-2 px-4 rounded-md transition-colors"
+          >
+            {!showForm ? (
+              <>
+                <Plus size={18} /> Assign Duty
+              </>
+            ) : (
+              <>
+                <X size={18} /> Cancel
+              </>
+            )}
+          </button>
+        </div>
       </div>
       
       {showForm && (
@@ -313,16 +343,16 @@ const DutyManagement = () => {
               {duties.map((duty) => (
                 <tr key={duty._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{duty.event.title}</div>
+                    <div className="text-sm font-medium text-gray-900">{duty.event?.title || 'Unknown Event'}</div>
                     <div className="text-sm text-gray-500">
-                      {moment(duty.event.date).format('MMM D, YYYY')}
+                      {duty.event?.date ? moment(duty.event.date).format('MMM D, YYYY') : 'No Date'}
                     </div>
-                    <div className="text-xs text-gray-500">{duty.event.location}</div>
+                    <div className="text-xs text-gray-500">{duty.event?.location || 'No Location'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{duty.student.name}</div>
-                    <div className="text-sm text-gray-500">{duty.student.email}</div>
-                    <div className="text-xs text-gray-500">ID: {duty.student.studentId}</div>
+                    <div className="text-sm font-medium text-gray-900">{duty.student?.name || 'Unknown Student'}</div>
+                    <div className="text-sm text-gray-500">{duty.student?.email || 'No Email'}</div>
+                    <div className="text-xs text-gray-500">ID: {duty.student?.studentId || 'No ID'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
@@ -340,7 +370,7 @@ const DutyManagement = () => {
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{duty.assignedBy.name}</div>
+                    <div className="text-sm text-gray-900">{duty.assignedBy?.name || 'Unknown Admin'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     <button

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import { toast } from 'react-toastify';
+import { API_BASE_URL } from '../config/api';
 
 interface User {
   _id: string;
@@ -48,7 +49,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [loading, setLoading] = useState<boolean>(true);
 
-  const API_URL ='http://localhost:4000/api';
+  // API_URL is now imported from centralized config
 
   // Initialize auth state from local storage
   useEffect(() => {
@@ -65,7 +66,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
             
             // Get user profile
-            const { data } = await axios.get(`${API_URL}/auth/profile`);
+            const { data } = await axios.get(`${API_BASE_URL}/auth/profile`);
             setUser(data.user);
             setToken(storedToken);
           } else {
@@ -84,7 +85,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     initializeAuth();
-  }, [API_URL]);
+  }, []);
 
   // Check token validity
   const checkTokenValidity = (token: string) => {
@@ -107,7 +108,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Login user
   const login = async (email: string, password: string) => {
     try {
-      const { data } = await axios.post(`${API_URL}/auth/login`, { email, password });
+      const { data } = await axios.post(`${API_BASE_URL}/auth/login`, { email, password });
       
       setUser(data.user);
       setToken(data.token);
@@ -129,7 +130,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Register user
   const register = async (userData: RegisterData) => {
     try {
-      const { data } = await axios.post(`${API_URL}/auth/register`, userData);
+      const { data } = await axios.post(`${API_BASE_URL}/auth/register`, userData);
       
       setUser(data.user);
       setToken(data.token);

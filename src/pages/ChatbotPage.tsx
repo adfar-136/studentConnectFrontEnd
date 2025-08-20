@@ -4,6 +4,7 @@ import { Helmet } from '../components/utils/Helmet';
 import { Send, Bot, User as UserIcon } from 'lucide-react';
 import axios from 'axios';
 import { motion } from 'framer-motion';
+import { API_BASE_URL } from '../config/api';
 
 interface FAQ {
   _id: string;
@@ -40,12 +41,12 @@ const ChatbotPage = () => {
   ]);
   const [loading, setLoading] = useState(false);
   
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
   
   useEffect(() => {
     const fetchFaqs = async () => {
       try {
-        const { data } = await axios.get(`${API_URL}/faqs`);
+        const { data } = await axios.get(`${API_BASE_URL}/faqs`);
         setFaqs(data.faqs);
         
         // If we have FAQs, use their questions as suggested questions
@@ -61,7 +62,7 @@ const ChatbotPage = () => {
     };
     
     fetchFaqs();
-  }, [API_URL]);
+  }, []);
   
   const handleSend = () => {
     if (input.trim() === '') return;

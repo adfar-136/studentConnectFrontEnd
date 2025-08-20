@@ -5,6 +5,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import moment from 'moment';
 import { motion } from 'framer-motion';
+import { API_BASE_URL } from '../../config/api';
 import { 
   LayoutDashboard,
   Users,
@@ -70,17 +71,17 @@ const AdminDashboard = () => {
   const [forwarding, setForwarding] = useState(false);
   const [replying, setReplying] = useState(false);
   
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
 
   useEffect(() => {
     fetchStats();
-  }, [API_URL]);
+  }, []);
   
   useEffect(() => {
     if (activeTab === 'members') {
       fetchCouncilMembers();
     }
-  }, [activeTab, API_URL]);
+  }, [activeTab]);
   
   useEffect(() => {
     if (activeTab === 'studentIds') {
@@ -101,19 +102,19 @@ const AdminDashboard = () => {
       setLoading(true);
       
       // Fetch events count
-      const eventsResponse = await axios.get(`${API_URL}/events`);
+      const eventsResponse = await axios.get(`${API_BASE_URL}/events`);
       
       // Fetch FAQs count
-      const faqsResponse = await axios.get(`${API_URL}/faqs`);
+      const faqsResponse = await axios.get(`${API_BASE_URL}/faqs`);
       
       // Fetch applications count
-      const applicationsResponse = await axios.get(`${API_URL}/applications`);
+      const applicationsResponse = await axios.get(`${API_BASE_URL}/applications`);
       
       // Fetch duties count
-      const dutiesResponse = await axios.get(`${API_URL}/duties`);
+      const dutiesResponse = await axios.get(`${API_BASE_URL}/duties`);
       
       // Fetch council members count
-      const councilMembersResponse = await axios.get(`${API_URL}/users/council-members`);
+      const councilMembersResponse = await axios.get(`${API_BASE_URL}/users/council-members`);
       
       setStats({
         events: eventsResponse.data.count || 0,
@@ -133,7 +134,7 @@ const AdminDashboard = () => {
   const fetchCouncilMembers = async () => {
     try {
       setCouncilLoading(true);
-      const res = await axios.get(`${API_URL}/users/council-members`);
+      const res = await axios.get(`${API_BASE_URL}/users/council-members`);
       setCouncilMembers(res.data.councilMembers || []);
     } catch (error) {
       console.error('Failed to fetch council members:', error);
@@ -146,7 +147,7 @@ const AdminDashboard = () => {
     setStudentIdsLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const { data } = await axios.get(`${API_URL}/users/valid-student-id`, {
+      const { data } = await axios.get(`${API_BASE_URL}/users/valid-student-id`, {
         params: { page: studentIdsPage, limit: 10, search: studentIdsSearch },
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -163,7 +164,7 @@ const AdminDashboard = () => {
     setQueriesLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const { data } = await axios.get(`${API_URL}/users/queries`, {
+      const { data } = await axios.get(`${API_BASE_URL}/users/queries`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setQueries(data.queries);
@@ -184,7 +185,7 @@ const AdminDashboard = () => {
     try {
       const token = localStorage.getItem('token');
       await axios.post(
-        `${API_URL}/users/valid-student-id`,
+        `${API_BASE_URL}/users/valid-student-id`,
         { studentId: studentIdInput },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -210,7 +211,7 @@ const AdminDashboard = () => {
     try {
       const token = localStorage.getItem('token');
       await axios.put(
-        `${API_URL}/users/queries/${selectedQuery._id}/reply`,
+        `${API_BASE_URL}/users/queries/${selectedQuery._id}/reply`,
         replyForm,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -236,7 +237,7 @@ const AdminDashboard = () => {
     try {
       const token = localStorage.getItem('token');
       await axios.put(
-        `${API_URL}/users/queries/${selectedQuery._id}/forward`,
+        `${API_BASE_URL}/users/queries/${selectedQuery._id}/forward`,
         forwardForm,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -532,17 +533,17 @@ const AdminDashboard = () => {
                 {activeTab === 'queries' && (
                   <div>
                     <h2 className="text-xl font-bold text-secondary-500 mb-6">Student Queries</h2>
-                    <div className="overflow-x-auto bg-white rounded-lg shadow mb-6">
-                      <table className="min-w-full divide-y divide-gray-200">
+                    <div className="overflow-x-auto bg-white rounded-lg shadow mb-6 min-w-0">
+                      <table className="w-full divide-y divide-gray-200 text-sm table-fixed">
                         <thead className="bg-gray-50">
                           <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Admin Reply</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Forwarded To</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created At</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-40 md:w-48">Student</th>
+                            <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-40 md:w-48">Subject</th>
+                            <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20 md:w-24">Status</th>
+                            <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-28 md:w-32">Admin Reply</th>
+                            <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-28 md:w-32">Forwarded To</th>
+                            <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-28 md:w-32">Created At</th>
+                            <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20 md:w-24">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
@@ -553,14 +554,25 @@ const AdminDashboard = () => {
                           ) : (
                             queries.map((q) => (
                               <tr key={q._id}>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                  <div className="font-medium text-secondary-500">{q.student.name}</div>
+                                <td className="px-2 py-3">
+                                  <div className="font-medium text-secondary-500 text-sm">{q.student.name}</div>
                                   <div className="text-xs text-gray-500">{q.student.email}</div>
                                   <div className="text-xs text-gray-500">ID: {q.student.studentId}</div>
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap">{q.subject}</td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                  <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                <td className="px-2 py-3">
+                                  <div 
+                                    className="text-sm text-gray-900 max-w-xs truncate cursor-help relative group" 
+                                    title={q.subject}
+                                  >
+                                    {q.subject}
+                                    <div className="absolute bottom-full left-0 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 max-w-xs break-words">
+                                      {q.subject}
+                                      <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="px-2 py-3">
+                                  <span className={`px-2 py-1 inline-flex text-xs leading-4 font-semibold rounded-full ${
                                     q.status === 'open' ? 'bg-yellow-100 text-yellow-800' :
                                     q.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
                                     q.status === 'resolved' ? 'bg-green-100 text-green-800' :
@@ -570,12 +582,42 @@ const AdminDashboard = () => {
                                     {q.status.charAt(0).toUpperCase() + q.status.slice(1)}
                                   </span>
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap">{q.adminReply || '-'}</td>
-                                <td className="px-6 py-4 whitespace-nowrap">{q.forwardedTo || '-'}</td>
-                                <td className="px-6 py-4 whitespace-nowrap">{new Date(q.createdAt).toLocaleString()}</td>
-                                <td className="px-6 py-4 whitespace-nowrap">
+                                <td className="px-2 py-3">
+                                  <div 
+                                    className="text-sm text-gray-700 max-w-xs truncate cursor-help relative group" 
+                                    title={q.adminReply && q.adminReply !== '-' ? q.adminReply : 'No admin reply yet'}
+                                  >
+                                    {q.adminReply || '-'}
+                                    {q.adminReply && q.adminReply !== '-' && (
+                                      <div className="absolute bottom-full left-0 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 max-w-xs break-words">
+                                        {q.adminReply}
+                                        <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="px-2 py-3">
+                                  <div 
+                                    className="text-sm text-gray-700 max-w-xs truncate cursor-help relative group" 
+                                    title={q.forwardedTo && q.forwardedTo !== '-' ? q.forwardedTo : 'Not forwarded yet'}
+                                  >
+                                    {q.forwardedTo || '-'}
+                                    {q.forwardedTo && q.forwardedTo !== '-' && (
+                                      <div className="absolute bottom-full left-0 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 max-w-xs break-words">
+                                        {q.forwardedTo}
+                                        <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="px-2 py-3">
+                                  <div className="text-sm text-gray-700">
+                                    {new Date(q.createdAt).toLocaleDateString()}
+                                  </div>
+                                </td>
+                                <td className="px-2 py-3">
                                   <button
-                                    className="px-3 py-1 bg-primary-500 text-white rounded hover:bg-primary-600 mr-2"
+                                    className="px-2 py-1 bg-primary-500 text-white text-xs rounded hover:bg-primary-600 transition-colors"
                                     onClick={() => {
                                       setSelectedQuery(q);
                                       setReplyForm({ adminReply: q.adminReply || '', status: q.status });

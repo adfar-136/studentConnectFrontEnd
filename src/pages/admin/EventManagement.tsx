@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { Calendar, Plus, Edit, Trash2, Eye, X } from 'lucide-react';
 import moment from 'moment';
 import { motion } from 'framer-motion';
+import { API_BASE_URL } from '../../config/api';
 
 interface Event {
   _id: string;
@@ -36,16 +37,16 @@ const EventManagement = () => {
   });
   const [editing, setEditing] = useState<string | null>(null);
   
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
   
   useEffect(() => {
     fetchEvents();
-  }, [API_URL]);
+  }, []);
   
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(`${API_URL}/events`);
+      const { data } = await axios.get(`${API_BASE_URL}/events`);
       setEvents(data.events);
     } catch (error) {
       console.error('Error fetching events:', error);
@@ -79,11 +80,11 @@ const EventManagement = () => {
     try {
       if (editing) {
         // Update existing event
-        await axios.put(`${API_URL}/events/${editing}`, eventForm);
+        await axios.put(`${API_BASE_URL}/events/${editing}`, eventForm);
         toast.success('Event updated successfully');
       } else {
         // Create new event
-        await axios.post(`${API_URL}/events`, eventForm);
+        await axios.post(`${API_BASE_URL}/events`, eventForm);
         toast.success('Event created successfully');
       }
       
@@ -113,7 +114,7 @@ const EventManagement = () => {
   const handleDeleteEvent = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this event?')) {
       try {
-        await axios.delete(`${API_URL}/events/${id}`);
+        await axios.delete(`${API_BASE_URL}/events/${id}`);
         setEvents(events.filter(event => event._id !== id));
         toast.success('Event deleted successfully');
       } catch (error) {

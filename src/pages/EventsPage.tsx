@@ -4,6 +4,7 @@ import { Calendar, MapPin, Clock, Search, Filter } from 'lucide-react';
 import axios from 'axios';
 import moment from 'moment';
 import { motion } from 'framer-motion';
+import { API_BASE_URL } from '../config/api';
 
 interface Event {
   _id: string;
@@ -24,12 +25,12 @@ const EventsPage = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [filter, setFilter] = useState<string>('all');
   
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+  // API_URL is now imported from centralized config
   
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const { data } = await axios.get(`${API_URL}/events`);
+        const { data } = await axios.get(`${API_BASE_URL}/events`);
         setEvents(data.events);
         setFilteredEvents(data.events);
       } catch (error) {
@@ -40,7 +41,7 @@ const EventsPage = () => {
     };
     
     fetchEvents();
-  }, [API_URL]);
+  }, []);
   
   useEffect(() => {
     let result = events;
