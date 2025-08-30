@@ -1,24 +1,44 @@
-# TODO
+# Project Todo
 
-- [x] Add backend controller and route for creating valid student IDs (ValidStudentId) for student registration
-- [x] Add UI in Admin Dashboard for creating valid student IDs
-- [x] Add UI for listing valid student IDs in Admin Dashboard with pagination and search
-- [ ] Add UI and backend for deleting valid student IDs in Admin Dashboard (future enhancement)
-- [x] Seed cloud MongoDB database with sample data for all collections ✅
-- [x] Fix admin password login issue ✅
-- [x] Prepare server for Render deployment ✅
-- [x] Centralize frontend API requests and update to use live backend ✅
-- [x] Update all remaining frontend components to use centralized API configuration ✅
-- [x] Fix null reference error in DutyManagement component ✅
-- [x] Fix horizontal scrolling issue in student queries table ✅
-- [x] Enhance tooltip functionality for truncated content in queries table ✅
-- [x] Update CORS configuration to allow deployed Netlify frontend ✅
-- [x] Create comprehensive project documentation for college submission ✅
+## Current Tasks
 
-# Student Query/Complaint System
-- [ ] Design and implement a Query schema/model (fields: student, subject, description, status, adminReply, forwardedTo, createdAt, updatedAt, etc.)
-- [ ] Add backend endpoints for students to raise queries and for admins to view, reply, update status, and forward queries
-- [ ] Add UI for students to raise queries from their dashboard and view status/replies
-- [ ] Add UI for admins to view all queries, reply, update status, and forward as email if needed
-- [ ] Integrate email sending for forwarding queries to concerned persons
-- [ ] Ensure all query actions/replies are reflected in the student dashboard 
+*No current tasks - all tasks completed!*
+
+## Completed Tasks
+
+### Event Details Implementation ✅
+- Created EventDetailsPage component with full event details display
+- Added route for individual event details (`/events/:id`)
+- Updated EventsPage to navigate to event details when "View Details" button is clicked
+- Backend API endpoint already existed and is working properly
+- Added proper navigation between events list and details with back button
+- **UI Improvements**: Fixed layout issues, reduced image height, optimized spacing, removed unnecessary action buttons
+- **Organizer Display**: Set organizer to always display "IUST" instead of dynamic database value
+
+### Event Summaries Feature for Admin Dashboard ✅
+- Created EventSummaries component with comprehensive event duty summaries
+- Added new "Event Summaries" tab to AdminDashboard navigation
+- Implemented duty assignment summaries showing total, confirmed, pending, declined, and completed duties
+- Added role distribution breakdown with color-coded role tags
+- Created detailed view modal showing individual duty assignments with student information
+- Integrated with existing duty management API endpoints
+- **Bug Fix**: Added null safety checks and data validation to prevent errors when viewing duty details
+
+### FAQ Chatbot Intelligence Improvement ✅
+- Implemented intelligent FAQ matching algorithm with scoring system
+- Added synonym and variation recognition (e.g., "admission" = "apply", "application", "enroll")
+- Improved question matching to understand different ways of asking the same thing
+- Made chatbot more flexible with various question formats and word variations
+- Enhanced suggested questions generation for better user experience
+
+### FAQ Database Seeding ✅
+- Created comprehensive FAQ seeding script with 47 diverse questions
+- Covered 5 major categories: admission, faculty, examination, hostel, and general
+- Added seed:faqs script to package.json for easy database population
+- Successfully seeded database with comprehensive FAQ content
+- Questions cover all major student concerns and university services
+
+## Notes
+- Project: Community Connect Hub
+- Frontend: React + TypeScript + Vite
+- Backend: Node.js + Express + MongoDB

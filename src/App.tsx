@@ -10,6 +10,7 @@ import ChatbotPage from './pages/ChatbotPage';
 import StudentDashboard from './pages/student/StudentDashboard';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import EventsPage from './pages/EventsPage';
+import EventDetailsPage from './pages/EventDetailsPage';
 import NotFound from './pages/NotFound';
 
 // Components
@@ -43,6 +44,7 @@ function App() {
         <Route path="register" element={!user ? <Register /> : <Navigate to="/dashboard" />} />
         <Route path="chatbot" element={<ChatbotPage />} />
         <Route path="events" element={<EventsPage />} />
+        <Route path="events/:id" element={<EventDetailsPage />} />
         
         {/* Protected routes */}
         <Route 

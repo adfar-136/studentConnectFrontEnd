@@ -8,8 +8,6 @@
 **Academic Year:** [Current Academic Year]  
 **College:** [Your College Name]  
 
----
-
 ## 📋 Table of Contents
 
 1. [Project Overview](#project-overview)
@@ -26,7 +24,6 @@
 12. [Future Enhancements](#future-enhancements)
 13. [Conclusion](#conclusion)
 
----
 
 ## 🎯 Project Overview
 

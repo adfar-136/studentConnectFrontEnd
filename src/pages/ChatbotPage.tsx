@@ -21,6 +21,80 @@ interface Message {
   timestamp: Date;
 }
 
+// Intelligent FAQ matching function
+const findBestMatchingFAQ = (userInput: string, faqs: FAQ[]): FAQ | null => {
+  if (faqs.length === 0) return null;
+  
+  const inputWords = userInput.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+  let bestMatch: FAQ | null = null;
+  let bestScore = 0;
+  
+  faqs.forEach(faq => {
+    let score = 0;
+    
+    // Check question text
+    const questionWords = faq.question.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+    const questionMatch = inputWords.filter(word => 
+      questionWords.some(qWord => qWord.includes(word) || word.includes(qWord))
+    ).length;
+    score += questionMatch * 3; // Question matches get higher weight
+    
+    // Check answer text
+    const answerWords = faq.answer.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+    const answerMatch = inputWords.filter(word => 
+      answerWords.some(aWord => aWord.includes(word) || word.includes(aWord))
+    ).length;
+    score += answerMatch * 2; // Answer matches get medium weight
+    
+    // Check tags
+    if (faq.tags && faq.tags.length > 0) {
+      const tagMatch = inputWords.filter(word => 
+        faq.tags!.some(tag => tag.toLowerCase().includes(word) || word.includes(tag.toLowerCase()))
+      ).length;
+      score += tagMatch * 2; // Tag matches get medium weight
+    }
+    
+    // Check category
+    if (faq.category && inputWords.some(word => faq.category.toLowerCase().includes(word))) {
+      score += 1; // Category matches get lower weight
+    }
+    
+    // Exact phrase matches get bonus points
+    if (faq.question.toLowerCase().includes(userInput.toLowerCase()) || 
+        userInput.toLowerCase().includes(faq.question.toLowerCase())) {
+      score += 10;
+    }
+    
+    // Check for common synonyms and variations
+    const synonyms: { [key: string]: string[] } = {
+      'admission': ['apply', 'application', 'enroll', 'enrollment', 'join', 'entry'],
+      'mca': ['master of computer applications', 'computer applications', 'computer science'],
+      'hostel': ['accommodation', 'dormitory', 'residence', 'living'],
+      'fees': ['payment', 'cost', 'tuition', 'semester fees', 'course fees'],
+      'hod': ['head of department', 'department head', 'chairman'],
+      'process': ['procedure', 'steps', 'how to', 'requirements', 'criteria']
+    };
+    
+    Object.entries(synonyms).forEach(([key, values]) => {
+      if (inputWords.some(word => key === word || values.includes(word))) {
+        if (faq.question.toLowerCase().includes(key) || 
+            faq.answer.toLowerCase().includes(key) ||
+            (faq.tags && faq.tags.some(tag => tag.toLowerCase().includes(key)))) {
+          score += 2;
+        }
+      }
+    });
+    
+    if (score > bestScore) {
+      bestScore = score;
+      bestMatch = faq;
+    }
+  });
+  
+  // Only return a match if the score is above a threshold
+  return bestScore >= 2 ? bestMatch : null;
+};
+
 const ChatbotPage = () => {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
@@ -33,11 +107,11 @@ const ChatbotPage = () => {
   ]);
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([
-    'How to apply for admission in MCA?',
-    'How to apply for hostel?',
-    'Who is the HOD of Computer Science?',
+    'What is the admission process for MCA?',
+    'How to apply for hostel accommodation?',
     'What are the admission requirements?',
     'How to pay semester fees?',
+    'What is the examination schedule?',
   ]);
   const [loading, setLoading] = useState(false);
   
@@ -51,9 +125,24 @@ const ChatbotPage = () => {
         
         // If we have FAQs, use their questions as suggested questions
         if (data.faqs.length > 0) {
-          const questions = data.faqs.map((faq: FAQ) => faq.question).slice(0, 5);
-          if (questions.length > 0) {
-            setSuggestedQuestions(questions);
+          // Generate more natural, conversational questions from FAQ titles
+          const naturalQuestions = data.faqs.map((faq: FAQ) => {
+            const question = faq.question.toLowerCase();
+            if (question.includes('admission') || question.includes('apply')) {
+              return `What is the ${faq.category} process?`;
+            } else if (question.includes('hostel') || question.includes('accommodation')) {
+              return `How to apply for ${faq.category}?`;
+            } else if (question.includes('fees') || question.includes('payment')) {
+              return `How to pay ${faq.category} fees?`;
+            } else if (question.includes('examination') || question.includes('exam')) {
+              return `What is the ${faq.category} schedule?`;
+            } else {
+              return faq.question;
+            }
+          }).slice(0, 5);
+          
+          if (naturalQuestions.length > 0) {
+            setSuggestedQuestions(naturalQuestions);
           }
         }
       } catch (error) {
@@ -79,14 +168,11 @@ const ChatbotPage = () => {
     setInput('');
     setLoading(true);
     
-    // Find matching FAQ
+    // Find matching FAQ with improved logic
     setTimeout(() => {
       const inputLower = input.toLowerCase();
-      const matchingFaq = faqs.find(
-        (faq) =>
-          (faq.tags && faq.tags.some(tag => inputLower.includes(tag.toLowerCase()))) ||
-          faq.question.toLowerCase().includes(inputLower)
-      );
+      const matchingFaq = findBestMatchingFAQ(inputLower, faqs);
+      
       let botResponse: Message;
       if (matchingFaq) {
         botResponse = {

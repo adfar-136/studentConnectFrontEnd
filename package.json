@@ -13,6 +13,7 @@
     "start": "node server/index.js",
     "seed:db": "node server/seedDatabase.js",
     "seed:admin": "node server/seedAdmin.js",
+    "seed:faqs": "node server/seedFaqs.js",
     "fix:admin": "node server/fixAdminPassword.js"
   },
   "dependencies": {

@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import moment from 'moment';
-import { motion } from 'framer-motion';
 import { API_BASE_URL } from '../../config/api';
 import { 
   LayoutDashboard,
@@ -21,8 +20,8 @@ import EventManagement from './EventManagement';
 import FaqManagement from './FaqManagement';
 import ApplicationsManagement from './ApplicationsManagement';
 import DutyManagement from './DutyManagement';
-
 import AdminOverview from './AdminOverview';
+import EventSummaries from './EventSummaries';
 
 interface Query {
   _id: string;
@@ -51,7 +50,9 @@ const AdminDashboard = () => {
     applications: 0,
     duties: 0,
     councilMembers: 0
-  });
+});
+
+
   const [loading, setLoading] = useState(true);
   const [councilMembers, setCouncilMembers] = useState([]);
   const [councilLoading, setCouncilLoading] = useState(false);
@@ -348,6 +349,18 @@ const AdminDashboard = () => {
                 </button>
                 
                 <button
+                  onClick={() => handleTabChange('eventSummaries')}
+                  className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-md transition-colors ${
+                    activeTab === 'eventSummaries'
+                      ? 'bg-primary-500 text-white'
+                      : 'text-gray-500 hover:bg-gray-50 hover:text-primary-500'
+                  }`}
+                >
+                  <ClipboardList size={18} />
+                  Event Summaries
+                </button>
+                
+                <button
                   onClick={() => handleTabChange('members')}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-md transition-colors ${
                     activeTab === 'members'
@@ -396,6 +409,10 @@ const AdminDashboard = () => {
                 
                 {activeTab === 'duties' && (
                   <DutyManagement />
+                )}
+                
+                {activeTab === 'eventSummaries' && (
+                  <EventSummaries />
                 )}
                 
                 {activeTab === 'members' && (

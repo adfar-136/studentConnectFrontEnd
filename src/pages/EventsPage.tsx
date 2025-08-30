@@ -4,6 +4,7 @@ import { Calendar, MapPin, Clock, Search, Filter } from 'lucide-react';
 import axios from 'axios';
 import moment from 'moment';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../config/api';
 
 interface Event {
@@ -19,6 +20,7 @@ interface Event {
 }
 
 const EventsPage = () => {
+  const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);
   const [filteredEvents, setFilteredEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -169,7 +171,10 @@ const EventsPage = () => {
                       </div>
                     </div>
                     
-                    <button className="w-full bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-4 rounded-md transition-colors">
+                    <button 
+                      onClick={() => navigate(`/events/${event._id}`)}
+                      className="w-full bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-4 rounded-md transition-colors"
+                    >
                       View Details
                     </button>
                   </div>

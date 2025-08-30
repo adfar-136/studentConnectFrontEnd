@@ -17,8 +17,6 @@ The IUST University Portal is a full-stack web application designed to manage st
   4. **Council Member Flow**: When a student's application is approved, they become a council member and can be assigned duties for events.
   5. **FAQ Chatbot**: All users can interact with a chatbot that answers questions using the FAQ database.
 
----
-
 ## User Roles & Permissions
 
 ### 1. **Student**
@@ -72,8 +70,6 @@ The IUST University Portal is a full-stack web application designed to manage st
 - `authenticate`: Validates JWT and attaches user to request.
 - `authorizeAdmin`: Restricts access to admin-only routes.
 - `authorizeCouncilMember`: Restricts access to council member-only routes.
-
----
 
 ## Models
 
